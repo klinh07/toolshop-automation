@@ -1,0 +1,1140 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Cart Playwright healer execution</title><style>body{font:16px/1.6 system-ui;margin:40px auto;padding:0 24px;max-width:1050px;color:#17233b}h1,h2{line-height:1.2}table{border-collapse:collapse;width:100%;margin:20px 0}td,th{border:1px solid #ccd4df;padding:8px;text-align:left}pre{background:#f1f4f8;padding:16px;white-space:pre-wrap;font-size:13px}summary{cursor:pointer}a{color:#144da2}.notice{border-left:5px solid #cb7c00;padding:16px;background:#fff4df}</style><h1>Cart Playwright healer execution</h1><p>Executed 30 scenarios across Chromium, Firefox, and WebKit on 30 November 2026 (Asia/Ho_Chi_Minh).</p><p class="notice"><strong>Application defects remain.</strong> The final run has no failures because 16 failing scenarios were explicitly quarantined with <code>test.fixme</code>, as required by the healer workflow. Quarantined and fixture-blocked cases are not passing coverage. No selector or test-logic defect was identified; no assertion was weakened.</p><table><tr><th>Run</th><th>Passed</th><th>Failed</th><th>Quarantined</th><th>Fixture blocked</th><th>Duration</th><th>Exit</th></tr><tr><td>Before quarantine</td><td>6</td><td>48</td><td>0</td><td>36</td><td>143.8 s</td><td>1</td></tr><tr><td>Final</td><td>6</td><td>0</td><td>48</td><td>36</td><td>21.2 s</td><td>0</td></tr></table><p>Each browser: baseline 2 passed / 16 failed / 12 blocked; final 2 passed / 16 quarantined / 12 blocked. No retries, flaky results, or missing browser installations.</p><h2>Findings</h2><ul><li>AC1: final column header repeats Total instead of Actions.</li><li>AC1/AC2: line prices remain $00.00, including after quantity updates; cart totals recalculate.</li><li>AC2: the exact confirmation Product quantity updated. is absent.</li><li>AC3: delete leaves the selected row and cart total unchanged.</li><li>AC4: empty cart says The cart is empty. Nothing to display. instead of Your shopping cart is empty.</li><li>Missing fixtures block discount and rental transitions: verified discounted product D, available R1 stock, and distinct rental R2.</li></ul><h2>Passing scenarios</h2><ul><li>FLOW-01 — Proceed from a populated guest cart</li><li>MIX-03 — Do not grant combined discount to a single-category cart [non-rental only]</li></ul><h2>Quarantined scenarios and original failures</h2><p>All 16 distinct failing scenario variants were individually reproduced with Playwright MCP test_debug and page snapshots. Original assertion code remains in the target file; remove fixme markers after application fixes.</p><details><summary>CART-01 — Display a single product with all required columns</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+Locator: getByRole(&#x27;columnheader&#x27;, { name: &#x27;Actions&#x27;, exact: true }).first()
+Expected: visible
+Timeout: 1500ms
+Error: element(s) not found
+
+Call log:
+[2m  - Expect &quot;soft toBeVisible&quot; getByRole(&#x27;columnheader&#x27;, { name: &#x27;Actions&#x27;, exact: true }).first() with timeout 1500ms[22m
+[2m  - waiting for getByRole(&#x27;columnheader&#x27;, { name: &#x27;Actions&#x27;, exact: true }).first()[22m
+
+
+  228 |     const n1 = product(&#x27;N1&#x27;); await add(page, n1); await openCart(page);
+  229 |     // 3. Inspect the table headers and N1 row.
+&gt; 230 |     for (const name of [&#x27;Item&#x27;, &#x27;Quantity&#x27;, &#x27;Price&#x27;, &#x27;Total&#x27;, &#x27;Actions&#x27;]) await soft(page.getByRole(&#x27;columnheader&#x27;, { name, exact: true }).first()).toBeVisible();
+      |                                                                                                                                                     ^
+  231 |     await soft(page.locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)).toHaveCount(1);
+  232 |     await checkRow(page, n1, 1); await soft(total(page)).toHaveText(&#x27;$14.15&#x27;);
+  233 |   });
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:230:149
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m14.15[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:232:5</pre></details><details><summary>CART-02 — Display distinct products and sum their line totals</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m28.3[27m0&quot;[39m
+Received: [31m&quot;$[7m00.0[27m0&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:239:5
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m12[27m.0[7m1[27m&quot;[39m
+Received: [31m&quot;$[7m00[27m.0[7m0[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:239:34</pre></details><details><summary>QTY-01 — Increase and decrease quantity with exact confirmation</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m14.15[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:246:74
+
+Error: AC2: exact confirmation Product quantity updated. must be displayed for this edit
+
+[2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32mtrue[39m
+Received: [31mfalse[39m
+
+  157 |     total: await total(page).allTextContents(), alerts: await page.getByRole(&#x27;alert&#x27;).allTextContents(),
+  158 |   });
+&gt; 159 |   if (requireConfirmation) soft(displayed, &#x27;AC2: exact confirmation Product quantity updated. must be displayed for this edit&#x27;).toBe(true);
+      |                                                                                                                                 ^
+  160 |   return displayed;
+  161 | }
+  162 | async function deleteRow(page: Page, p: Product) {
+    at edit (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:159:129)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:248:5
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m42.45[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:248:32
+
+Error: AC2: exact confirmation Product quantity updated. must be displayed for this edit
+
+[2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32mtrue[39m
+Received: [31mfalse[39m
+
+  157 |     total: await total(page).allTextContents(), alerts: await page.getByRole(&#x27;alert&#x27;).allTextContents(),
+  158 |   });
+&gt; 159 |   if (requireConfirmation) soft(displayed, &#x27;AC2: exact confirmation Product quantity updated. must be displayed for this edit&#x27;).toBe(true);
+      |                                                                                                                                 ^
+  160 |   return displayed;
+  161 | }
+  162 | async function deleteRow(page: Page, p: Product) {
+    at edit (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:159:129)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:250:5
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m14.15[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:250:32</pre></details><details><summary>QTY-02 — Update only the selected row in a multi-item cart</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m14.15[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:255:5
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m24[27m.0[7m2[27m&quot;[39m
+Received: [31m&quot;$[7m00[27m.0[7m0[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:255:34
+
+Error: AC2: exact confirmation Product quantity updated. must be displayed for this edit
+
+[2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32mtrue[39m
+Received: [31mfalse[39m
+
+  157 |     total: await total(page).allTextContents(), alerts: await page.getByRole(&#x27;alert&#x27;).allTextContents(),
+  158 |   });
+&gt; 159 |   if (requireConfirmation) soft(displayed, &#x27;AC2: exact confirmation Product quantity updated. must be displayed for this edit&#x27;).toBe(true);
+      |                                                                                                                                 ^
+  160 |   return displayed;
+  161 | }
+  162 | async function deleteRow(page: Page, p: Product) {
+    at edit (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:159:129)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:257:5
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m56.6[27m0&quot;[39m
+Received: [31m&quot;$[7m00.0[27m0&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:257:32
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m24[27m.0[7m2[27m&quot;[39m
+Received: [31m&quot;$[7m00[27m.0[7m0[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:257:61</pre></details><details><summary>QTY-03 — Exercise displayed quantity boundaries (supplemental) [10]</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m14.15[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:262:83
+
+Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32m14150[39m
+Received: [31m0[39m
+
+  271 |       soft(Number.isFinite(actual) &amp;&amp; actual &gt;= 0, &#x27;No invalid or negative committed quantity&#x27;).toBe(true);
+  272 |       if (Number.isFinite(actual) &amp;&amp; actual &gt;= 0) {
+&gt; 273 |         soft(centsFrom(await rowFor(page, n1).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;).innerText())).toBe(actual * n1.cents);
+      |                                                                                                 ^
+  274 |         soft(centsFrom(await total(page).innerText())).toBe(actual * n1.cents);
+  275 |         if (actual !== 1) soft(confirmation, &#x27;AC2 applies to a valid accepted/normalized quantity update&#x27;).toBe(true);
+  276 |       }
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:273:97
+
+Error: AC2 applies to a valid accepted/normalized quantity update
+
+[2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32mtrue[39m
+Received: [31mfalse[39m
+
+  273 |         soft(centsFrom(await rowFor(page, n1).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;).innerText())).toBe(actual * n1.cents);
+  274 |         soft(centsFrom(await total(page).innerText())).toBe(actual * n1.cents);
+&gt; 275 |         if (actual !== 1) soft(confirmation, &#x27;AC2 applies to a valid accepted/normalized quantity update&#x27;).toBe(true);
+      |                                                                                                            ^
+  276 |       }
+  277 |     });
+  278 |   }
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:275:108</pre></details><details><summary>QTY-03 — Exercise displayed quantity boundaries (supplemental) [0]</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m14.15[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:262:83
+
+Error: AC2 applies to a valid accepted/normalized quantity update
+
+[2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32mtrue[39m
+Received: [31mfalse[39m
+
+  273 |         soft(centsFrom(await rowFor(page, n1).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;).innerText())).toBe(actual * n1.cents);
+  274 |         soft(centsFrom(await total(page).innerText())).toBe(actual * n1.cents);
+&gt; 275 |         if (actual !== 1) soft(confirmation, &#x27;AC2 applies to a valid accepted/normalized quantity update&#x27;).toBe(true);
+      |                                                                                                            ^
+  276 |       }
+  277 |     });
+  278 |   }
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:275:108</pre></details><details><summary>QTY-03 — Exercise displayed quantity boundaries (supplemental) [11]</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m14.15[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:262:83
+
+Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32m14150[39m
+Received: [31m0[39m
+
+  271 |       soft(Number.isFinite(actual) &amp;&amp; actual &gt;= 0, &#x27;No invalid or negative committed quantity&#x27;).toBe(true);
+  272 |       if (Number.isFinite(actual) &amp;&amp; actual &gt;= 0) {
+&gt; 273 |         soft(centsFrom(await rowFor(page, n1).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;).innerText())).toBe(actual * n1.cents);
+      |                                                                                                 ^
+  274 |         soft(centsFrom(await total(page).innerText())).toBe(actual * n1.cents);
+  275 |         if (actual !== 1) soft(confirmation, &#x27;AC2 applies to a valid accepted/normalized quantity update&#x27;).toBe(true);
+  276 |       }
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:273:97
+
+Error: AC2 applies to a valid accepted/normalized quantity update
+
+[2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32mtrue[39m
+Received: [31mfalse[39m
+
+  273 |         soft(centsFrom(await rowFor(page, n1).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;).innerText())).toBe(actual * n1.cents);
+  274 |         soft(centsFrom(await total(page).innerText())).toBe(actual * n1.cents);
+&gt; 275 |         if (actual !== 1) soft(confirmation, &#x27;AC2 applies to a valid accepted/normalized quantity update&#x27;).toBe(true);
+      |                                                                                                            ^
+  276 |       }
+  277 |     });
+  278 |   }
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:275:108</pre></details><details><summary>QTY-04 — Reject or recover from malformed quantity input (supplemental) [blank]</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m14.15[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:282:76
+
+Error: AC2: exact confirmation Product quantity updated. must be displayed for this edit
+
+[2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32mtrue[39m
+Received: [31mfalse[39m
+
+  157 |     total: await total(page).allTextContents(), alerts: await page.getByRole(&#x27;alert&#x27;).allTextContents(),
+  158 |   });
+&gt; 159 |   if (requireConfirmation) soft(displayed, &#x27;AC2: exact confirmation Product quantity updated. must be displayed for this edit&#x27;).toBe(true);
+      |                                                                                                                                 ^
+  160 |   return displayed;
+  161 | }
+  162 | async function deleteRow(page: Page, p: Product) {
+    at edit (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:159:129)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:297:7
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m28.3[27m0&quot;[39m
+Received: [31m&quot;$[7m00.0[27m0&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:297:34</pre></details><details><summary>QTY-04 — Reject or recover from malformed quantity input (supplemental) [negative]</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m14.15[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:282:76
+
+Error: AC2: exact confirmation Product quantity updated. must be displayed for this edit
+
+[2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32mtrue[39m
+Received: [31mfalse[39m
+
+  157 |     total: await total(page).allTextContents(), alerts: await page.getByRole(&#x27;alert&#x27;).allTextContents(),
+  158 |   });
+&gt; 159 |   if (requireConfirmation) soft(displayed, &#x27;AC2: exact confirmation Product quantity updated. must be displayed for this edit&#x27;).toBe(true);
+      |                                                                                                                                 ^
+  160 |   return displayed;
+  161 | }
+  162 | async function deleteRow(page: Page, p: Product) {
+    at edit (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:159:129)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:297:7
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m28.3[27m0&quot;[39m
+Received: [31m&quot;$[7m00.0[27m0&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:297:34</pre></details><details><summary>QTY-04 — Reject or recover from malformed quantity input (supplemental) [fractional]</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m14.15[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:282:76
+
+Error: AC2: exact confirmation Product quantity updated. must be displayed for this edit
+
+[2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32mtrue[39m
+Received: [31mfalse[39m
+
+  157 |     total: await total(page).allTextContents(), alerts: await page.getByRole(&#x27;alert&#x27;).allTextContents(),
+  158 |   });
+&gt; 159 |   if (requireConfirmation) soft(displayed, &#x27;AC2: exact confirmation Product quantity updated. must be displayed for this edit&#x27;).toBe(true);
+      |                                                                                                                                 ^
+  160 |   return displayed;
+  161 | }
+  162 | async function deleteRow(page: Page, p: Product) {
+    at edit (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:159:129)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:297:7
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m28.3[27m0&quot;[39m
+Received: [31m&quot;$[7m00.0[27m0&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:297:34</pre></details><details><summary>QTY-04 — Reject or recover from malformed quantity input (supplemental) [alphabetic]</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m14.15[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:282:76
+
+Error: AC2: exact confirmation Product quantity updated. must be displayed for this edit
+
+[2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32mtrue[39m
+Received: [31mfalse[39m
+
+  157 |     total: await total(page).allTextContents(), alerts: await page.getByRole(&#x27;alert&#x27;).allTextContents(),
+  158 |   });
+&gt; 159 |   if (requireConfirmation) soft(displayed, &#x27;AC2: exact confirmation Product quantity updated. must be displayed for this edit&#x27;).toBe(true);
+      |                                                                                                                                 ^
+  160 |   return displayed;
+  161 | }
+  162 | async function deleteRow(page: Page, p: Product) {
+    at edit (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:159:129)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:297:7
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m28.3[27m0&quot;[39m
+Received: [31m&quot;$[7m00.0[27m0&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:297:34</pre></details><details><summary>DEL-01 — Delete one row from a multi-item cart</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m28.3[27m0&quot;[39m
+Received: [31m&quot;$[7m00.0[27m0&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:306:5
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m12[27m.0[7m1[27m&quot;[39m
+Received: [31m&quot;$[7m00[27m.0[7m0[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:306:34
+
+Error: AC3: the entire selected row must be removed
+
+[2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) })
+Expected: [32m0[39m
+Received: [31m1[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - AC3: the entire selected row must be removed locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) })[22m
+[2m    16 × locator resolved to 1 element[22m
+[2m       - unexpected value &quot;1&quot;[22m
+
+
+  162 | async function deleteRow(page: Page, p: Product) {
+  163 |   await rowFor(page, p).locator(&#x27;a.btn-danger&#x27;).click();
+&gt; 164 |   await soft(rowFor(page, p), &#x27;AC3: the entire selected row must be removed&#x27;).toHaveCount(0);
+      |                                                                               ^
+  165 | }
+  166 | async function empty(page: Page) {
+  167 |   await soft(page.getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true }), &#x27;AC4: exact required empty-cart message&#x27;).toBeVisible();
+    at deleteRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:164:79)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:308:5
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m12[27m.0[7m1[27m&quot;[39m
+Received: [31m&quot;$[7m00[27m.0[7m0[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:308:32
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;[data-test=&quot;cart-total&quot;]&#x27;)
+Expected: [32m&quot;$[7m12.0[27m1&quot;[39m
+Received: [31m&quot;$[7m40.3[27m1&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;[data-test=&quot;cart-total&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;[data-test=&quot;cart-total&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td class=&quot;col-md-2&quot; data-test=&quot;cart-total&quot; _ngcontent-ng-c1226357352=&quot;&quot;&gt;$40.31&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$40.31&quot;[22m
+
+
+  306 |     await checkRow(page, n1, 2); await checkRow(page, n2, 1); await soft(total(page)).toHaveText(&#x27;$40.31&#x27;);
+  307 |     // 3. Click N1&#x27;s row delete control once and wait for removal.
+&gt; 308 |     await deleteRow(page, n1); await checkRow(page, n2, 1); await soft(total(page)).toHaveText(&#x27;$12.01&#x27;);
+      |                                                                                     ^
+  309 |     // 4. Inspect settled cart again for stale/reappearing N1 and its old contribution.
+  310 |     await soft(page.locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)).toHaveText([&#x27;Pliers&#x27;]); await soft(total(page)).not.toHaveText(&#x27;$40.31&#x27;);
+  311 |   });
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:308:85
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator: locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)
+Timeout: 1500ms
+[32m- Expected  - 0[39m
+[31m+ Received  + 1[39m
+
+[2m  Array [[22m
+[31m+   &quot;Combination Pliers&quot;,[39m
+[2m    &quot;Pliers&quot;,[22m
+[2m  ][22m
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)[22m
+[2m    16 × locator resolved to 2 elements[22m
+
+
+  308 |     await deleteRow(page, n1); await checkRow(page, n2, 1); await soft(total(page)).toHaveText(&#x27;$12.01&#x27;);
+  309 |     // 4. Inspect settled cart again for stale/reappearing N1 and its old contribution.
+&gt; 310 |     await soft(page.locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)).toHaveText([&#x27;Pliers&#x27;]); await soft(total(page)).not.toHaveText(&#x27;$40.31&#x27;);
+      |                                                             ^
+  311 |   });
+  312 |   for (const [id, quantity, title] of [
+  313 |     [&#x27;DEL-02&#x27;, 1, &#x27;Delete the final quantity-one item&#x27;],
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:310:61
+
+Error: [2mexpect([22m[31mlocator[39m[2m).not.[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;[data-test=&quot;cart-total&quot;]&#x27;)
+Expected: not [32m&quot;$40.31&quot;[39m
+Received: [31m&quot;[7m$40.31[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft not toHaveText&quot; locator(&#x27;[data-test=&quot;cart-total&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;[data-test=&quot;cart-total&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td class=&quot;col-md-2&quot; data-test=&quot;cart-total&quot; _ngcontent-ng-c1226357352=&quot;&quot;&gt;$40.31&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$40.31&quot;[22m
+
+
+  308 |     await deleteRow(page, n1); await checkRow(page, n2, 1); await soft(total(page)).toHaveText(&#x27;$12.01&#x27;);
+  309 |     // 4. Inspect settled cart again for stale/reappearing N1 and its old contribution.
+&gt; 310 |     await soft(page.locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)).toHaveText([&#x27;Pliers&#x27;]); await soft(total(page)).not.toHaveText(&#x27;$40.31&#x27;);
+      |                                                                                                                 ^
+  311 |   });
+  312 |   for (const [id, quantity, title] of [
+  313 |     [&#x27;DEL-02&#x27;, 1, &#x27;Delete the final quantity-one item&#x27;],
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:310:113</pre></details><details><summary>DEL-02 — Delete the final quantity-one item</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m14.15[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:318:86
+
+Error: AC3: the entire selected row must be removed
+
+[2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) })
+Expected: [32m0[39m
+Received: [31m1[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - AC3: the entire selected row must be removed locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) })[22m
+[2m    16 × locator resolved to 1 element[22m
+[2m       - unexpected value &quot;1&quot;[22m
+
+
+  162 | async function deleteRow(page: Page, p: Product) {
+  163 |   await rowFor(page, p).locator(&#x27;a.btn-danger&#x27;).click();
+&gt; 164 |   await soft(rowFor(page, p), &#x27;AC3: the entire selected row must be removed&#x27;).toHaveCount(0);
+      |                                                                               ^
+  165 | }
+  166 | async function empty(page: Page) {
+  167 |   await soft(page.getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true }), &#x27;AC4: exact required empty-cart message&#x27;).toBeVisible();
+    at deleteRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:164:79)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:320:7
+
+Error: AC4: exact required empty-cart message
+
+[2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+Locator: getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true })
+Expected: visible
+Timeout: 1500ms
+Error: element(s) not found
+
+Call log:
+[2m  - AC4: exact required empty-cart message getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true }) with timeout 1500ms[22m
+[2m  - waiting for getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true })[22m
+
+
+  165 | }
+  166 | async function empty(page: Page) {
+&gt; 167 |   await soft(page.getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true }), &#x27;AC4: exact required empty-cart message&#x27;).toBeVisible();
+      |                                                                                                                        ^
+  168 |   await soft(page.locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)).toHaveCount(0);
+  169 |   const amounts = await total(page).allTextContents();
+  170 |   soft(amounts.every(amount =&gt; centsFrom(amount) === 0), &#x27;Empty cart must have no stale positive total&#x27;).toBe(true);
+    at empty (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:167:120)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:320:40
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)
+Expected: [32m0[39m
+Received: [31m1[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveCount&quot; locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)[22m
+[2m    16 × locator resolved to 1 element[22m
+[2m       - unexpected value &quot;1&quot;[22m
+
+
+  166 | async function empty(page: Page) {
+  167 |   await soft(page.getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true }), &#x27;AC4: exact required empty-cart message&#x27;).toBeVisible();
+&gt; 168 |   await soft(page.locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)).toHaveCount(0);
+      |                                                           ^
+  169 |   const amounts = await total(page).allTextContents();
+  170 |   soft(amounts.every(amount =&gt; centsFrom(amount) === 0), &#x27;Empty cart must have no stale positive total&#x27;).toBe(true);
+  171 | }
+    at empty (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:168:59)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:320:34
+
+Error: Empty cart must have no stale positive total
+
+[2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32mtrue[39m
+Received: [31mfalse[39m
+
+  168 |   await soft(page.locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)).toHaveCount(0);
+  169 |   const amounts = await total(page).allTextContents();
+&gt; 170 |   soft(amounts.every(amount =&gt; centsFrom(amount) === 0), &#x27;Empty cart must have no stale positive total&#x27;).toBe(true);
+      |                                                                                                          ^
+  171 | }
+  172 | async function discountDisplay(page: Page, p: Product) {
+  173 |   const row = rowFor(page, p);
+    at empty (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:170:106)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:320:34</pre></details><details><summary>DEL-03 — Delete a final row with quantity greater than one</summary><pre>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)
+Expected: [32m&quot;$[7m42.45[27m&quot;[39m
+Received: [31m&quot;$[7m00.00[27m&quot;[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveText&quot; locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }).locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)[22m
+[2m    16 × locator resolved to &lt;td data-test=&quot;line-price&quot; _ngcontent-ng-c1226357352=&quot;&quot; class=&quot;col-md-2 align-middle&quot;&gt;$00.00&lt;/td&gt;[22m
+[2m       - unexpected value &quot;$00.00&quot;[22m
+
+
+  139 |   await soft(row.locator(&#x27;[data-test=&quot;product-quantity&quot;]&#x27;)).toHaveValue(String(quantity));
+  140 |   if (p.alias !== &#x27;D&#x27;) await soft(row.locator(&#x27;[data-test=&quot;product-price&quot;]&#x27;)).toHaveText(money(p.cents));
+&gt; 141 |   if (checkLine) await soft(row.locator(&#x27;[data-test=&quot;line-price&quot;]&#x27;)).toHaveText(money(quantity * p.cents));
+      |                                                                      ^
+  142 |   await soft(row.locator(&#x27;a.btn-danger&#x27;)).toBeVisible();
+  143 |   if (p.rental) await soft(row.getByText(&#x27;Item for rent, price per hour&#x27;, { exact: true })).toBeVisible();
+  144 | }
+    at checkRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:141:70)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:318:86
+
+Error: AC3: the entire selected row must be removed
+
+[2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) })
+Expected: [32m0[39m
+Received: [31m1[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - AC3: the entire selected row must be removed locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) }) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;tbody tr&#x27;).filter({ has: getByText(&#x27;Combination Pliers&#x27;, { exact: true }) })[22m
+[2m    16 × locator resolved to 1 element[22m
+[2m       - unexpected value &quot;1&quot;[22m
+
+
+  162 | async function deleteRow(page: Page, p: Product) {
+  163 |   await rowFor(page, p).locator(&#x27;a.btn-danger&#x27;).click();
+&gt; 164 |   await soft(rowFor(page, p), &#x27;AC3: the entire selected row must be removed&#x27;).toHaveCount(0);
+      |                                                                               ^
+  165 | }
+  166 | async function empty(page: Page) {
+  167 |   await soft(page.getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true }), &#x27;AC4: exact required empty-cart message&#x27;).toBeVisible();
+    at deleteRow (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:164:79)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:320:7
+
+Error: AC4: exact required empty-cart message
+
+[2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+Locator: getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true })
+Expected: visible
+Timeout: 1500ms
+Error: element(s) not found
+
+Call log:
+[2m  - AC4: exact required empty-cart message getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true }) with timeout 1500ms[22m
+[2m  - waiting for getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true })[22m
+
+
+  165 | }
+  166 | async function empty(page: Page) {
+&gt; 167 |   await soft(page.getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true }), &#x27;AC4: exact required empty-cart message&#x27;).toBeVisible();
+      |                                                                                                                        ^
+  168 |   await soft(page.locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)).toHaveCount(0);
+  169 |   const amounts = await total(page).allTextContents();
+  170 |   soft(amounts.every(amount =&gt; centsFrom(amount) === 0), &#x27;Empty cart must have no stale positive total&#x27;).toBe(true);
+    at empty (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:167:120)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:320:40
+
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)
+Expected: [32m0[39m
+Received: [31m1[39m
+Timeout:  1500ms
+
+Call log:
+[2m  - Expect &quot;soft toHaveCount&quot; locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;) with timeout 1500ms[22m
+[2m  - waiting for locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)[22m
+[2m    16 × locator resolved to 1 element[22m
+[2m       - unexpected value &quot;1&quot;[22m
+
+
+  166 | async function empty(page: Page) {
+  167 |   await soft(page.getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true }), &#x27;AC4: exact required empty-cart message&#x27;).toBeVisible();
+&gt; 168 |   await soft(page.locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)).toHaveCount(0);
+      |                                                           ^
+  169 |   const amounts = await total(page).allTextContents();
+  170 |   soft(amounts.every(amount =&gt; centsFrom(amount) === 0), &#x27;Empty cart must have no stale positive total&#x27;).toBe(true);
+  171 | }
+    at empty (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:168:59)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:320:34
+
+Error: Empty cart must have no stale positive total
+
+[2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32mtrue[39m
+Received: [31mfalse[39m
+
+  168 |   await soft(page.locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)).toHaveCount(0);
+  169 |   const amounts = await total(page).allTextContents();
+&gt; 170 |   soft(amounts.every(amount =&gt; centsFrom(amount) === 0), &#x27;Empty cart must have no stale positive total&#x27;).toBe(true);
+      |                                                                                                          ^
+  171 | }
+  172 | async function discountDisplay(page: Page, p: Product) {
+  173 |   const row = rowFor(page, p);
+    at empty (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:170:106)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:320:34</pre></details><details><summary>EMPTY-01 — Open checkout with a never-populated cart</summary><pre>Error: AC4: exact required empty-cart message
+
+[2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+Locator: getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true })
+Expected: visible
+Timeout: 1500ms
+Error: element(s) not found
+
+Call log:
+[2m  - AC4: exact required empty-cart message getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true }) with timeout 1500ms[22m
+[2m  - waiting for getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true })[22m
+
+
+  165 | }
+  166 | async function empty(page: Page) {
+&gt; 167 |   await soft(page.getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true }), &#x27;AC4: exact required empty-cart message&#x27;).toBeVisible();
+      |                                                                                                                        ^
+  168 |   await soft(page.locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)).toHaveCount(0);
+  169 |   const amounts = await total(page).allTextContents();
+  170 |   soft(amounts.every(amount =&gt; centsFrom(amount) === 0), &#x27;Empty cart must have no stale positive total&#x27;).toBe(true);
+    at empty (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:167:120)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:325:51</pre></details><details><summary>FLOW-02 — Handle an empty-cart proceed attempt (supplemental)</summary><pre>Error: AC4: exact required empty-cart message
+
+[2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+Locator: getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true })
+Expected: visible
+Timeout: 1500ms
+Error: element(s) not found
+
+Call log:
+[2m  - AC4: exact required empty-cart message getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true }) with timeout 1500ms[22m
+[2m  - waiting for getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true })[22m
+
+
+  165 | }
+  166 | async function empty(page: Page) {
+&gt; 167 |   await soft(page.getByText(&#x27;Your shopping cart is empty&#x27;, { exact: true }), &#x27;AC4: exact required empty-cart message&#x27;).toBeVisible();
+      |                                                                                                                        ^
+  168 |   await soft(page.locator(&#x27;[data-test=&quot;product-title&quot;]&#x27;)).toHaveCount(0);
+  169 |   const amounts = await total(page).allTextContents();
+  170 |   soft(amounts.every(amount =&gt; centsFrom(amount) === 0), &#x27;Empty cart must have no stale positive total&#x27;).toBe(true);
+    at empty (/Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:167:120)
+    at /Users/maivukhanhlinh/work/toolshop-ai-automation/tests/baseline/cart_after_healer.spec.ts:345:11</pre></details><h2>Blocked scenarios</h2><details><summary>DISC-01 — Display a discount badge and both unit prices</summary><p>D is not provisioned: active 20% item discount, original $20.00 / discounted $16.00; no approved fixture provisioning mechanism exists in this repository. Supply CART_FIXTURE_D_JSON after provisioning.</p></details><details><summary>DISC-02 — Retain discount display when quantity changes</summary><p>D is not provisioned: active 20% item discount, original $20.00 / discounted $16.00; no approved fixture provisioning mechanism exists in this repository. Supply CART_FIXTURE_D_JSON after provisioning.</p></details><details><summary>DISC-03 — Keep discounted and regular rows distinct (supplemental)</summary><p>D is not provisioned: active 20% item discount, original $20.00 / discounted $16.00; no approved fixture provisioning mechanism exists in this repository. Supply CART_FIXTURE_D_JSON after provisioning.</p></details><details><summary>MIX-01 — Apply 15% when the second product category is added [non-rental first]</summary><p>R1 requires available stock &gt;= 1; observed stock=null. Bulldozer also displayed Out of stock during MCP exploration; valid rental availability must be provisioned.</p></details><details><summary>MIX-01 — Apply 15% when the second product category is added [rental first]</summary><p>R1 requires available stock &gt;= 1; observed stock=null. Bulldozer also displayed Out of stock during MCP exploration; valid rental availability must be provisioned.</p></details><details><summary>MIX-02 — Recalculate the mixed discount after quantity changes</summary><p>R1 requires available stock &gt;= 1; observed stock=null. Bulldozer also displayed Out of stock during MCP exploration; valid rental availability must be provisioned.</p></details><details><summary>MIX-03 — Do not grant combined discount to a single-category cart [rental only]</summary><p>R2 is not provisioned: distinct available rental, $100.00/hour; no approved fixture provisioning mechanism exists in this repository. Supply CART_FIXTURE_R2_JSON after provisioning.</p></details><details><summary>MIX-04 — Combine product-level and mixed-cart discounts (policy-dependent)</summary><p>D is not provisioned: active 20% item discount, original $20.00 / discounted $16.00; no approved fixture provisioning mechanism exists in this repository. Supply CART_FIXTURE_D_JSON after provisioning.</p></details><details><summary>REMOVE-01 — Remove the only rental while a regular item remains</summary><p>R1 requires available stock &gt;= 1; observed stock=null. Bulldozer also displayed Out of stock during MCP exploration; valid rental availability must be provisioned.</p></details><details><summary>REMOVE-02 — Remove the only non-rental while a rental remains</summary><p>R1 requires available stock &gt;= 1; observed stock=null. Bulldozer also displayed Out of stock during MCP exploration; valid rental availability must be provisioned.</p></details><details><summary>REMOVE-03 — Remove discount only when the last item of a category is gone [non-rental removal]</summary><p>R1 requires available stock &gt;= 1; observed stock=null. Bulldozer also displayed Out of stock during MCP exploration; valid rental availability must be provisioned.</p></details><details><summary>REMOVE-03 — Remove discount only when the last item of a category is gone [rental removal]</summary><p>R2 is not provisioned: distinct available rental, $100.00/hour; no approved fixture provisioning mechanism exists in this repository. Supply CART_FIXTURE_R2_JSON after provisioning.</p></details><h2>Changes and execution</h2><p>Changed only tests/baseline/cart_after_healer.spec.ts: added test.fixme declarations and precise defect comments. Application source, requirements, test plan, and original generated scripts were preserved. New files in this folder are execution artifacts.</p><pre>npx playwright test tests/baseline/cart_after_healer.spec.ts --workers=3 --reporter=json --output=/tmp/cart-before-healer-results
+
+PLAYWRIGHT_HTML_OPEN=never PLAYWRIGHT_HTML_OUTPUT_DIR=evaluation/baseline/cart-page/after-healer/final-report PLAYWRIGHT_JSON_OUTPUT_FILE=evaluation/baseline/cart-page/after-healer/final-results.json npx playwright test tests/baseline/cart_after_healer.spec.ts --workers=3 --reporter=html,json --output=evaluation/baseline/cart-page/after-healer/final-results</pre><p>Both authoritative CLI runs used approved execution outside the sandbox, which otherwise blocked browser startup. An earlier full-suite MCP run exceeded its 120-second tool timeout; those partial results and the sandbox launch failures are not used in the counts above. MCP tools were used for initial execution and failure investigation.</p><h2>Artifacts</h2><ul><li><a href="final-report/index.html">Final Playwright HTML report</a></li><li><a href="baseline-results.json">Baseline JSON results</a></li><li><a href="final-results.json">Final JSON results</a></li><li><a href="mcp-debug-results.json">MCP debugger details and snapshots</a> (14 stored results; CART-01 and QTY-01 observations are also captured in the session and baseline evidence)</li><li><a href="baseline-test-snapshot.ts">Target script before quarantine</a></li></ul></html>
