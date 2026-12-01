@@ -1,0 +1,21 @@
+node_modules/
+evaluation/
+tests/baseline/
+test-results/
+playwright-report/
+blob-report/
+.playwright-mcp/
+playwright/.cache/
+playwright/.auth/
+dist/
+coverage/
+package-lock.json
+# AI agent configurations
+.github/agents/
+.codex/
+.mcp.json
+.vscode/
+
+# Requirements and baseline test plans
+requirements/
+specs/baseline/

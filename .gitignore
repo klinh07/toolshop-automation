@@ -1,5 +1,8 @@
-# Playwright
+
+# Dependencies
 node_modules/
+
+# Playwright generated artifacts
 /test-results/
 /playwright-report/
 /blob-report/
@@ -11,8 +14,15 @@ node_modules/
 .env.*
 !.env.example
 
-# macOS system files
-.DS_Store
-
 # Playwright MCP temporary files
 .playwright-mcp/
+
+# Operating system files
+.DS_Store
+
+# Logs
+*.log
+
+# Build output
+dist/
+coverage/
