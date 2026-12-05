@@ -29,6 +29,7 @@ export default defineConfig({
   use: {
     baseURL: environment.baseURL,
     headless: true,
+    testIdAttribute: 'data-test',
 
     actionTimeout: 10_000,
     navigationTimeout: 30_000,
