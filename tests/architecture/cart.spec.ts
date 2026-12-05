@@ -1,0 +1,64 @@
+import { test, expect } from '@playwright/test';
+import { HomePage } from '../../pages/HomePage';
+import { ProductDetailsPage } from '../../pages/ProductDetailsPage';
+import { CartPage } from '../../pages/CartPage';
+
+test.describe('CartPage architecture validation', () => {
+  const productName = 'Combination Pliers';
+
+  let cartPage: CartPage;
+
+  test.beforeEach(async ({ page }) => {
+    const homePage = new HomePage(page);
+    const productDetailsPage = new ProductDetailsPage(page);
+
+    cartPage = new CartPage(page);
+
+    await homePage.goto();
+    await homePage.selectProduct(productName);
+
+    await productDetailsPage.waitForProductLoaded(productName);
+    await productDetailsPage.addToCart();
+
+    await page.getByTestId('nav-cart').click();
+
+    await cartPage.waitForCartLoaded();
+
+    await expect(cartPage.getProductRow(productName)).toHaveCount(1);
+
+    await expect(cartPage.getProductRow(productName)).toBeVisible();
+
+    await expect(cartPage.getProductQuantity(productName)).toHaveValue('1');
+  });
+
+  test('should display product in cart', async () => {
+    await expect(cartPage.productRows).toHaveCount(1);
+
+    await expect(cartPage.getProductTitle(productName)).toHaveText(productName);
+
+    await expect(cartPage.getUnitPrice(productName)).toHaveText('$14.15');
+
+    await expect(cartPage.cartTotal).toHaveText('$14.15');
+  });
+
+  test('should update product quantity', async () => {
+    await cartPage.updateQuantity(productName, 3);
+
+    await expect(cartPage.getProductQuantity(productName)).toHaveValue('3');
+
+    await expect(cartPage.cartTotal).toHaveText('$42.45');
+  });
+
+  test('should proceed to customer login', async ({ page }) => {
+    await cartPage.proceedToCheckout();
+
+    await expect(
+      page.getByRole('heading', {
+        name: 'Customer login',
+        exact: true,
+      }),
+    ).toBeVisible();
+
+    await expect(cartPage.cartStep).toBeHidden();
+  });
+});
