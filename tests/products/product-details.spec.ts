@@ -1,17 +1,13 @@
 import { test, expect } from '@playwright/test';
+import { HomePage } from '../../pages/HomePage';
 import { ProductDetailsPage } from '../../pages/ProductDetailsPage';
 
 test('should display product details', async ({ page }) => {
+  const homePage = new HomePage(page);
   const productDetailsPage = new ProductDetailsPage(page);
 
-  await page.goto('/');
-
-  await page
-    .getByRole('heading', {
-      name: 'Combination Pliers',
-      exact: true,
-    })
-    .click();
+  await homePage.goto();
+  await homePage.selectProduct('Combination Pliers');
 
   await productDetailsPage.waitForProductLoaded('Combination Pliers');
 
