@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 import { HomePage } from '../../pages/HomePage';
 import { ProductDetailsPage } from '../../pages/ProductDetailsPage';
 import { CartPage } from '../../pages/CartPage';
+import { CheckoutLoginPage } from '../../pages/CheckoutLoginPage';
+import { HeaderComponent } from '../../components/HeaderComponent';
 
 test.describe('CartPage architecture validation', () => {
   const productName = 'Combination Pliers';
@@ -20,7 +22,8 @@ test.describe('CartPage architecture validation', () => {
     await productDetailsPage.waitForProductLoaded(productName);
     await productDetailsPage.addToCart();
 
-    await page.getByTestId('nav-cart').click();
+    const header = new HeaderComponent(page);
+    await header.openCart();
 
     await cartPage.waitForCartLoaded();
 
@@ -50,15 +53,30 @@ test.describe('CartPage architecture validation', () => {
   });
 
   test('should proceed to customer login', async ({ page }) => {
+    const checkoutLoginPage = new CheckoutLoginPage(page);
+
     await cartPage.proceedToCheckout();
 
-    await expect(
-      page.getByRole('heading', {
-        name: 'Customer login',
-        exact: true,
-      }),
-    ).toBeVisible();
+    await checkoutLoginPage.waitForLoginLoaded();
 
     await expect(cartPage.cartStep).toBeHidden();
+
+    await expect(checkoutLoginPage.form.emailInput).toBeVisible();
+
+    await expect(checkoutLoginPage.form.passwordInput).toBeVisible();
+  });
+
+  test('should validate required checkout login fields', async ({ page }) => {
+    const checkoutLoginPage = new CheckoutLoginPage(page);
+
+    await cartPage.proceedToCheckout();
+
+    await checkoutLoginPage.waitForLoginLoaded();
+
+    await checkoutLoginPage.form.submit();
+
+    await expect(checkoutLoginPage.emailRequiredError).toBeVisible();
+
+    await expect(checkoutLoginPage.passwordRequiredError).toBeVisible();
   });
 });
