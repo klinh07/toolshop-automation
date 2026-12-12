@@ -142,13 +142,15 @@ The following checks passed:
 
 The basic project configuration is ready. Developers and AI agents can follow the same development standards when adding new automation components and test scripts.
 
-### Phase 2 — Page Object Model
+### Phase 2 — Page Object Model & Reusable Components
 
 **Objective**
 
-Build reusable Page Objects to separate UI interactions from test scenarios.
+Build reusable Page Objects and components to separate UI interactions from test scenarios and reduce duplicated code.
 
 **Implementation**
+
+#### Page Object Model
 
 - Organize Page Objects by application features.
 - Define locators and UI interactions inside Page Objects.
@@ -156,14 +158,63 @@ Build reusable Page Objects to separate UI interactions from test scenarios.
 - Review requirements and actual application behavior before creating Page Objects.
 - Write example tests to verify that the Page Objects work correctly.
 
+#### Reusable Components
+
+Some UI elements are shared across multiple pages. Instead of defining the same locators and methods in different Page Objects, these elements are handled by separate Component Objects.
+
+| Component | Responsibility |
+| --- | --- |
+| HeaderComponent | Handle navigation, shopping cart access, cart count, and responsive mobile navigation. |
+| LoginFormComponent | Handle shared login form interactions. |
+| ToastComponent | Handle toast notifications, message validation, and notification disappearance. |
+
+Page Objects and test scripts can reuse these components when needed.
+
+**Design Decisions**
+
+- Separate page-specific interactions from shared UI interactions.
+- Keep locators and interaction logic in one place.
+- Handle desktop and mobile navigation through the same component.
+- Reuse the login form across different login workflows.
+- Centralize toast notification handling instead of repeating the same logic in multiple tests.
+- Use existing Page Objects and components instead of writing duplicated UI interactions in test scripts.
+
+**Validation**
+
+Architecture tests were created to verify that Page Objects and reusable components work correctly before using them in business test scenarios.
+
+The validation covers:
+
+- Shopping Cart interactions.
+- Login form interactions.
+- Header navigation.
+- Responsive mobile navigation.
+- Shopping cart access and cart count.
+- Toast notification handling.
+
+Execution results:
+
+| Metric | Result |
+| --- | --- |
+| Browser | Chromium |
+| Parallel Workers | 4 |
+| Total Tests | 16 |
+| Passed | 16 |
+| Failed | 0 |
+| Pass Rate | 100% |
+
 **Current Progress**
 
-The initial Page Objects for the Shopping Cart workflow have been implemented and validated with three passing example tests.
+Page Objects and reusable Component Objects have been implemented and validated.
 
-**Expected Outcome**
+The next step is to introduce custom fixtures to manage Page Object and component initialization.
+
+**Outcome**
 
 - Reduce duplicated locators and UI interaction logic.
 - Make test scripts easier to read and maintain.
+- Allow shared UI components to be maintained independently.
+- Support both desktop and mobile navigation.
 - Provide reusable methods for AI-generated test scripts.
 - Reduce the need for AI agents to generate the same UI interactions repeatedly.
 
