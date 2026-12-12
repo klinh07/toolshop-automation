@@ -1,11 +1,6 @@
-import { test, expect } from '@playwright/test';
-import { HomePage } from '../../pages/HomePage';
-import { ProductDetailsPage } from '../../pages/ProductDetailsPage';
+import { test, expect } from '../../fixtures/base.fixture';
 
-test('should display product details', async ({ page }) => {
-  const homePage = new HomePage(page);
-  const productDetailsPage = new ProductDetailsPage(page);
-
+test('should display product details', async ({ homePage, productDetailsPage }) => {
   await homePage.goto();
   await homePage.selectProduct('Combination Pliers');
 

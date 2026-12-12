@@ -1,17 +1,12 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../../pages/LoginPage';
+import { test, expect } from '../../fixtures/base.fixture';
 
 test.describe('LoginPage architecture validation', () => {
-  let loginPage: LoginPage;
-
-  test.beforeEach(async ({ page }) => {
-    loginPage = new LoginPage(page);
-
+  test.beforeEach(async ({ loginPage }) => {
     await loginPage.goto();
     await loginPage.waitForLoginLoaded();
   });
 
-  test('should display the login form', async () => {
+  test('should display the login form', async ({ loginPage }) => {
     await expect(loginPage.form.emailInput).toBeEditable();
     await expect(loginPage.form.passwordInput).toBeEditable();
 
@@ -23,7 +18,7 @@ test.describe('LoginPage architecture validation', () => {
     await expect(loginPage.form.forgotPasswordLink).toBeVisible();
   });
 
-  test('should toggle password visibility', async () => {
+  test('should toggle password visibility', async ({ loginPage }) => {
     const samplePassword = 'SamplePassword123!';
 
     await loginPage.form.enterPassword(samplePassword);
@@ -41,7 +36,7 @@ test.describe('LoginPage architecture validation', () => {
     await expect(loginPage.form.passwordInput).toHaveValue(samplePassword);
   });
 
-  test('should navigate to registration', async ({ page }) => {
+  test('should navigate to registration', async ({ page, loginPage }) => {
     await loginPage.form.goToRegistration();
 
     await expect(page).toHaveURL(/#\/auth\/register$/);
@@ -54,7 +49,7 @@ test.describe('LoginPage architecture validation', () => {
     ).toBeVisible();
   });
 
-  test('should navigate to forgot password', async ({ page }) => {
+  test('should navigate to forgot password', async ({ page, loginPage }) => {
     await loginPage.form.goToForgotPassword();
 
     await expect(page).toHaveURL(/#\/auth\/forgot-password$/);

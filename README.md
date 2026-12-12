@@ -54,33 +54,33 @@ The purpose is to identify defects based on requirements, test design, and actua
 
 ## 5. Technology Stack
 
-| Category | Technology |
-| --- | --- |
-| Programming Language | TypeScript |
-| Test Automation | Playwright |
-| AI Testing Agents | Playwright Planner, Generator, Healer |
-| Browser Interaction | Playwright MCP |
-| AI Development Assistant | Codex, GitHub Copilot |
-| Environment | Docker, Docker Compose |
-| Code Quality | ESLint, Prettier |
-| Environment Configuration | dotenv |
-| Version Control | Git, GitHub |
-| CI/CD | GitHub Actions |
-| Test Reporting | Playwright HTML Reporter |
+| Category                  | Technology                            |
+| ------------------------- | ------------------------------------- |
+| Programming Language      | TypeScript                            |
+| Test Automation           | Playwright                            |
+| AI Testing Agents         | Playwright Planner, Generator, Healer |
+| Browser Interaction       | Playwright MCP                        |
+| AI Development Assistant  | Codex, GitHub Copilot                 |
+| Environment               | Docker, Docker Compose                |
+| Code Quality              | ESLint, Prettier                      |
+| Environment Configuration | dotenv                                |
+| Version Control           | Git, GitHub                           |
+| CI/CD                     | GitHub Actions                        |
+| Test Reporting            | Playwright HTML Reporter              |
 
 ## 6. Development Roadmap
 
-| Phase | Description | Status |
-| --- | --- | --- |
-| 0 | AI-only Baseline Experiment | Completed |
-| 1 | Foundation | Completed |
-| 2 | Page Object Model | In Progress |
-| 3 | API & Test Data Management | Planned |
-| 4 | Custom Fixtures & Utilities | Planned |
-| 5 | AI Agent Guidelines | Planned |
-| 6 | Test Generation & QA Review | Planned |
-| 7 | Reporting & CI/CD | Planned |
-| 8 | Comparative Evaluation | Planned |
+| Phase | Description                 | Status      |
+| ----- | --------------------------- | ----------- |
+| 0     | AI-only Baseline Experiment | Completed   |
+| 1     | Foundation                  | Completed   |
+| 2     | Page Object Model           | In Progress |
+| 3     | API & Test Data Management  | Planned     |
+| 4     | Custom Fixtures & Utilities | Planned     |
+| 5     | AI Agent Guidelines         | Planned     |
+| 6     | Test Generation & QA Review | Planned     |
+| 7     | Reporting & CI/CD           | Planned     |
+| 8     | Comparative Evaluation      | Planned     |
 
 ## 7. Implementation Journey
 
@@ -162,11 +162,11 @@ Build reusable Page Objects and components to separate UI interactions from test
 
 Some UI elements are shared across multiple pages. Instead of defining the same locators and methods in different Page Objects, these elements are handled by separate Component Objects.
 
-| Component | Responsibility |
-| --- | --- |
-| HeaderComponent | Handle navigation, shopping cart access, cart count, and responsive mobile navigation. |
-| LoginFormComponent | Handle shared login form interactions. |
-| ToastComponent | Handle toast notifications, message validation, and notification disappearance. |
+| Component          | Responsibility                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| HeaderComponent    | Handle navigation, shopping cart access, cart count, and responsive mobile navigation. |
+| LoginFormComponent | Handle shared login form interactions.                                                 |
+| ToastComponent     | Handle toast notifications, message validation, and notification disappearance.        |
 
 Page Objects and test scripts can reuse these components when needed.
 
@@ -194,14 +194,14 @@ The validation covers:
 
 Execution results:
 
-| Metric | Result |
-| --- | --- |
-| Browser | Chromium |
-| Parallel Workers | 4 |
-| Total Tests | 16 |
-| Passed | 16 |
-| Failed | 0 |
-| Pass Rate | 100% |
+| Metric           | Result   |
+| ---------------- | -------- |
+| Browser          | Chromium |
+| Parallel Workers | 4        |
+| Total Tests      | 16       |
+| Passed           | 16       |
+| Failed           | 0        |
+| Pass Rate        | 100%     |
 
 **Current Progress**
 

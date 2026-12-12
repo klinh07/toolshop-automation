@@ -1,10 +1,7 @@
-import { test, expect } from '@playwright/test';
-import { HomePage } from '../../pages/HomePage';
+import { test, expect } from '../../fixtures/base.fixture';
 
 test.describe('HomePage architecture validation', () => {
-  test('should display the default product listing', async ({ page }) => {
-    const homePage = new HomePage(page);
-
+  test('should display the default product listing', async ({ homePage }) => {
     await homePage.goto();
 
     await expect(homePage.productCards).toHaveCount(9);
@@ -13,9 +10,7 @@ test.describe('HomePage architecture validation', () => {
     await expect(homePage.filterPanel).toBeVisible();
   });
 
-  test('should search for pliers', async ({ page }) => {
-    const homePage = new HomePage(page);
-
+  test('should search for pliers', async ({ page, homePage }) => {
     await homePage.goto();
     await expect(homePage.productCards).toHaveCount(9);
 

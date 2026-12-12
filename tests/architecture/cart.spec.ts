@@ -1,28 +1,15 @@
-import { test, expect } from '@playwright/test';
-import { HomePage } from '../../pages/HomePage';
-import { ProductDetailsPage } from '../../pages/ProductDetailsPage';
-import { CartPage } from '../../pages/CartPage';
-import { CheckoutLoginPage } from '../../pages/CheckoutLoginPage';
-import { HeaderComponent } from '../../components/HeaderComponent';
+import { test, expect } from '../../fixtures/base.fixture';
 
 test.describe('CartPage architecture validation', () => {
   const productName = 'Combination Pliers';
 
-  let cartPage: CartPage;
-
-  test.beforeEach(async ({ page }) => {
-    const homePage = new HomePage(page);
-    const productDetailsPage = new ProductDetailsPage(page);
-
-    cartPage = new CartPage(page);
-
+  test.beforeEach(async ({ homePage, productDetailsPage, cartPage, header }) => {
     await homePage.goto();
     await homePage.selectProduct(productName);
 
     await productDetailsPage.waitForProductLoaded(productName);
     await productDetailsPage.addToCart();
 
-    const header = new HeaderComponent(page);
     await header.openCart();
 
     await cartPage.waitForCartLoaded();
@@ -34,7 +21,7 @@ test.describe('CartPage architecture validation', () => {
     await expect(cartPage.getProductQuantity(productName)).toHaveValue('1');
   });
 
-  test('should display product in cart', async () => {
+  test('should display product in cart', async ({ cartPage }) => {
     await expect(cartPage.productRows).toHaveCount(1);
 
     await expect(cartPage.getProductTitle(productName)).toHaveText(productName);
@@ -44,7 +31,7 @@ test.describe('CartPage architecture validation', () => {
     await expect(cartPage.cartTotal).toHaveText('$14.15');
   });
 
-  test('should update product quantity', async () => {
+  test('should update product quantity', async ({ cartPage }) => {
     await cartPage.updateQuantity(productName, 3);
 
     await expect(cartPage.getProductQuantity(productName)).toHaveValue('3');
@@ -52,9 +39,7 @@ test.describe('CartPage architecture validation', () => {
     await expect(cartPage.cartTotal).toHaveText('$42.45');
   });
 
-  test('should proceed to customer login', async ({ page }) => {
-    const checkoutLoginPage = new CheckoutLoginPage(page);
-
+  test('should proceed to customer login', async ({ cartPage, checkoutLoginPage }) => {
     await cartPage.proceedToCheckout();
 
     await checkoutLoginPage.waitForLoginLoaded();
@@ -66,9 +51,10 @@ test.describe('CartPage architecture validation', () => {
     await expect(checkoutLoginPage.form.passwordInput).toBeVisible();
   });
 
-  test('should validate required checkout login fields', async ({ page }) => {
-    const checkoutLoginPage = new CheckoutLoginPage(page);
-
+  test('should validate required checkout login fields', async ({
+    cartPage,
+    checkoutLoginPage,
+  }) => {
     await cartPage.proceedToCheckout();
 
     await checkoutLoginPage.waitForLoginLoaded();
