@@ -42,8 +42,8 @@ jobs:
     name: E2E Automation
     needs: quality
     if: ${{ github.event_name == 'workflow_dispatch' && vars.TOOLSHOP_CI_ENABLED == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    runs-on: [self-hosted, macOS, ARM64, toolshop-local]
+    timeout-minutes: 30
 
     env:
       BASE_URL: http://localhost:4200
@@ -53,6 +53,8 @@ jobs:
     steps:
       - name: Checkout automation framework
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -64,21 +66,9 @@ jobs:
         run: npm ci
 
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
 
-      - name: Checkout Toolshop application
-        uses: actions/checkout@v5
-        with:
-          repository: testsmith-io/practice-software-testing
-          ref: d397d9c627691b186497e218436934c196288059
-          path: toolshop
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Setup Toolshop environment
-        run: bash scripts/setup-toolshop.sh toolshop
-
-      - name: Wait for application readiness
+      - name: Wait for Toolshop readiness
         run: bash scripts/wait-for-toolshop.sh
 
       - name: Run architecture tests
@@ -90,13 +80,5 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report/
-          retention-days: 30
+          retention-days: 7
           if-no-files-found: ignore
-
-      - name: Cleanup Docker environment
-        if: always()
-        run: |
-          if [ -d toolshop ]; then
-            cd toolshop
-            docker compose down -v --remove-orphans
-          fi
