@@ -31,41 +31,41 @@ Testing scope:
 
 ## Technology Stack
 
-| Category | Technology |
-| --- | --- |
-| Language | TypeScript |
-| Test Automation | Playwright |
-| AI Tools | Playwright Agents, Playwright MCP, Codex, GitHub Copilot |
-| Test Environment | Docker, Docker Compose |
-| Code Quality | ESLint, Prettier |
-| Environment Configuration | dotenv |
-| Version Control | Git, GitHub |
-| CI/CD | GitHub Actions (Planned) |
-| Reporting | Playwright HTML Reporter |
+| Category                  | Technology                                               |
+| ------------------------- | -------------------------------------------------------- |
+| Language                  | TypeScript                                               |
+| Test Automation           | Playwright                                               |
+| AI Tools                  | Playwright Agents, Playwright MCP, Codex, GitHub Copilot |
+| Test Environment          | Docker, Docker Compose                                   |
+| Code Quality              | ESLint, Prettier                                         |
+| Environment Configuration | dotenv                                                   |
+| Version Control           | Git, GitHub                                              |
+| CI/CD                     | GitHub Actions (Planned)                                 |
+| Reporting                 | Playwright HTML Reporter                                 |
 
 ## Framework Architecture
 
-| Component | Description |
-| --- | --- |
-| Configuration | Environment and test execution settings |
-| Page Objects | Reusable page-specific locators and methods |
-| Component Objects | Shared UI components |
-| Custom Fixtures | Framework object initialization and test setup |
-| Test Specifications | Requirements and test plans |
-| Architecture Tests | Validation of framework components |
-| Test Data Management | Reusable test data (In Progress) |
+| Component            | Description                                    |
+| -------------------- | ---------------------------------------------- |
+| Configuration        | Environment and test execution settings        |
+| Page Objects         | Reusable page-specific locators and methods    |
+| Component Objects    | Shared UI components                           |
+| Custom Fixtures      | Framework object initialization and test setup |
+| Test Specifications  | Requirements and test plans                    |
+| Architecture Tests   | Validation of framework components             |
+| Test Data Management | Reusable test data (In Progress)               |
 
 ## Development Progress
 
-| Phase | Status |
-| --- | --- |
-| AI Baseline Experiment | Completed |
-| Foundation | Completed |
-| Framework Architecture | In Progress |
-| AI Agent Guidelines | Planned |
-| QA-guided Test Generation | Planned |
-| Test Execution & CI/CD | Planned |
-| Comparative Evaluation | Planned |
+| Phase                     | Status      |
+| ------------------------- | ----------- |
+| AI Baseline Experiment    | Completed   |
+| Foundation                | Completed   |
+| Framework Architecture    | In Progress |
+| AI Agent Guidelines       | Planned     |
+| QA-guided Test Generation | Planned     |
+| Test Execution & CI/CD    | Planned     |
+| Comparative Evaluation    | Planned     |
 
 ### Implemented Features
 
@@ -80,14 +80,14 @@ Testing scope:
 
 Architecture test results after implementing Page Objects and Component Objects:
 
-| Metric | Result |
-| --- | --- |
-| Browser | Chromium |
-| Parallel Workers | 4 |
-| Total Tests | 16 |
-| Passed | 16 |
-| Failed | 0 |
-| Pass Rate | 100% |
+| Metric           | Result   |
+| ---------------- | -------- |
+| Browser          | Chromium |
+| Parallel Workers | 4        |
+| Total Tests      | 16       |
+| Passed           | 16       |
+| Failed           | 0        |
+| Pass Rate        | 100%     |
 
 Additional architecture tests have been added to validate custom fixtures.
 
