@@ -3,8 +3,7 @@
 ## Overview
 
 **Baseline:** `specs/baseline/cart-test-plan.md` — Playwright Planner Agent, without human refinement.  
-**Method:** Test plan review and manual verification in Toolshop.  
-**Scope:** Exploration, fixtures, reporting and 15/22 scenarios (through DISC-03). MIX and REMOVE were not reviewed in detail.
+**Method:** Test plan review and manual verification in Toolshop.
 
 ## Strengths (+)
 
