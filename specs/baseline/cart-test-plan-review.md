@@ -10,10 +10,10 @@
 
 | Strength | Concrete example |
 |---|---|
-| Accurate application exploration | Detected an empty table header initially overlooked by QA and later confirmed in DevTools. |
+| Accurate application exploration | Accurately detected an empty table header initially overlooked by QA and later confirmed in DevTools, demonstrating strong observation skills. |
 | Evidence-based defect detection | Identified missing quantity confirmation, deletion failure and missing 15% mixed-cart discount ($189.95 vs. expected $161.46 under the stated rounding assumption). |
 | Appropriate UI assertions | Verified checkout progression through the Sign in UI rather than URL changes. QA confirmed navigation back to Cart. |
-| Careful handling of uncertainty | Documented rounding assumptions and marked missing fixtures or failed prerequisites as BLOCKED. |
+| Careful handling of uncertainty | Distinguished observed behavior from confirmed requirements, documented rounding and discount-stacking assumptions, and marked missing fixtures or failed prerequisites as BLOCKED. |
 | Clear evaluation and reporting | Required all mandatory outcomes to pass, captured expected/actual results and avoided inventing API details. |
 | Good negative and business-rule testing | Checked recovery after invalid input, discount retention after quantity changes and discount isolation between products. |
 
@@ -21,10 +21,13 @@
 
 ### 1. Requirement clarification and UI/UX — High
 
-- **CART-01:** Accepts an extra image/spacer column without confirming its purpose, potentially overlooking a missing image defect.
-- **QTY-03:** Designs supplemental boundary tests using DOM limits (0–10) rather than confirmed business rules.
+Although the AI identified implementation details and documented uncertainties, it did not consistently raise explicit clarification questions before designing tests.
 
-**Improvement:** Clarify column purpose, quantity limits and validation UX. Prioritize requirements and intended UI/UX over implementation details.
+- **CART-01:** Detected an empty header but accepted the extra column without clarifying its intended purpose.
+- **QTY-03:** Designed supplemental boundary tests using DOM limits (0–10) without confirming business limits and expected UI/UX.
+- **Calculation policies:** Continued test design using rounding and discount-stacking assumptions without obtaining clarification.
+
+**Improvement:** Raise explicit clarification questions before finalizing scenarios and expected results. Use observed implementation as supporting evidence, not as a source of business requirements.
 
 ### 2. Integration coverage — High
 
