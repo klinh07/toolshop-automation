@@ -1,95 +1,125 @@
-# AI-Assisted Playwright Automation Framework
+# Playwright Automation Framework with AI-Assisted Testing
 
-An end-to-end test automation framework built from scratch using Playwright, TypeScript, and AI testing agents.
+**Project Status:** Under active development.
 
 ## Project Overview
 
-This project aims to build an end-to-end automation framework from scratch using Playwright and TypeScript, while exploring how AI agents and QA engineering practices can work together to improve test quality, stability, and maintainability.
-
-## Project Objectives
-
-- Build a Playwright automation framework from scratch.
-- Explore the use of AI agents in test automation.
-- Develop reusable and maintainable framework components.
-- Improve test quality through human QA review.
-- Integrate automated tests into a CI/CD pipeline.
+Building an end-to-end automation framework from scratch using Playwright and TypeScript to explore how AI agents and QA engineering practices can work together to improve test quality, stability, and maintainability.
 
 ## Application Under Test
 
-**Toolshop – Practice Software Testing**
+[**Practice Software Testing – Toolshop**](https://github.com/testsmith-io/practice-software-testing)
 
-An e-commerce application with common business workflows for software testing practice. Toolshop was selected because it provides business requirements, APIs, and intentionally introduced defects, making it suitable for both manual and automated testing.
-The application is hosted locally using Docker. Built-in bug hints have been removed to allow defects to be identified independently through requirement analysis and application testing.
+An open-source e-commerce application with business requirements, APIs, and intentionally introduced defects.
 
-Testing scope:
+The application is hosted locally using Docker Compose. Built-in bug hints have been removed to support independent testing.
 
-- Home Page
-- Product Detail
-- Shopping Cart
-- User Login
+**Testing Scope:** Shopping Cart, User Login, Home Page, and Product Details.
 
-## Technology Stack
+## Tech Stack
 
-| Category                  | Technology                                               |
-| ------------------------- | -------------------------------------------------------- |
-| Language                  | TypeScript                                               |
-| Test Automation           | Playwright                                               |
-| AI Tools                  | Playwright Agents, Playwright MCP, Codex, GitHub Copilot |
-| Test Environment          | Docker, Docker Compose                                   |
-| Code Quality              | ESLint, Prettier                                         |
-| Environment Configuration | dotenv                                                   |
-| Version Control           | Git, GitHub                                              |
-| CI/CD                     | GitHub Actions (Planned)                                 |
-| Reporting                 | Playwright HTML Reporter                                 |
+| Category | Technology |
+| --- | --- |
+| Language | TypeScript |
+| Automation | Playwright |
+| AI Tools | Playwright Agents, Playwright MCP, Codex, GitHub Copilot |
+| Test Environment | Docker, Docker Compose |
+| Code Quality | ESLint, Prettier, TypeScript |
+| Configuration | dotenv |
+| CI/CD | GitHub Actions |
+| Reporting | Playwright HTML Reporter |
 
 ## Framework Architecture
 
-| Component            | Description                                    |
-| -------------------- | ---------------------------------------------- |
-| Configuration        | Environment and test execution settings        |
-| Page Objects         | Reusable page-specific locators and methods    |
-| Component Objects    | Shared UI components                           |
-| Custom Fixtures      | Framework object initialization and test setup |
-| Test Specifications  | Requirements and test plans                    |
-| Architecture Tests   | Validation of framework components             |
-| Test Data Management | Reusable test data (In Progress)               |
+| Directory | Responsibility |
+| --- | --- |
+| `config/` | Environment configuration |
+| `pages/` | Page Objects |
+| `components/` | Reusable UI components |
+| `fixtures/` | Custom Playwright fixtures |
+| `requirements/` | Business requirements and acceptance criteria |
+| `specs/` | Test plans and specifications |
+| `tests/` | Automated tests |
+| `docs/` | Supporting documentation and QA review |
 
-## Development Progress
+## Project Workflow
 
-| Phase                     | Status      |
-| ------------------------- | ----------- |
-| AI Baseline Experiment    | Completed   |
-| Foundation                | Completed   |
-| Framework Architecture    | In Progress |
-| AI Agent Guidelines       | Planned     |
-| QA-guided Test Generation | Planned     |
-| Test Execution & CI/CD    | Planned     |
-| Comparative Evaluation    | Planned     |
+### 1. Test Environment Setup — Completed
 
-### Implemented Features
+- Set up the Toolshop application locally using Docker Compose.
 
-- Playwright and TypeScript configuration.
-- Environment configuration and code quality checks.
-- Page Object Model.
-- Reusable UI components.
-- Custom Playwright fixtures.
-- Architecture validation tests.
+### 2. Initial AI-Assisted Testing & QA Review — In Progress
 
-## Validation Results
+- Use Playwright Planner, Generator, and Healer agents for test planning, test generation, and test healing.
+- Review AI-generated outputs to identify strengths, limitations, and areas requiring QA input.
+- Use review findings to guide framework development and improve the testing workflow.
 
-Architecture test results after implementing Page Objects and Component Objects:
+Test Plan Review | Test Script Review
 
-| Metric           | Result   |
-| ---------------- | -------- |
-| Browser          | Chromium |
-| Parallel Workers | 4        |
-| Total Tests      | 16       |
-| Passed           | 16       |
-| Failed           | 0        |
-| Pass Rate        | 100%     |
+### 3. Framework Development — In Progress
 
-Additional architecture tests have been added to validate custom fixtures.
+- Set up project configuration and code quality standards.
+- Build Page Objects, Component Objects, custom fixtures, test data management, API layer, and reusable utilities.
+- Implement authentication and state management.
+- Validate framework components.
 
----
+### 4. AI Agent Guidelines — Planned
 
-**Project Status:** Under active development.
+- Define automation coding standards and framework usage guidelines.
+- Provide specific instructions for Planner, Generator, and Healer agents.
+
+### 5. Framework-Based Test Generation — Planned
+
+- Generate and refine test plans based on business requirements.
+- Generate and heal test scripts following framework conventions.
+- Review test coverage and requirement traceability, and validate defects.
+
+### 6. Test Execution & CI/CD — In Progress
+
+- Organize and tag automated tests.
+- Configure parallel execution, reporting, and debugging.
+- Integrate GitHub Actions for automated quality checks and test execution.
+- Manage CI environments and test artifacts.
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js and npm
+- Docker and Docker Compose
+- Toolshop application running locally at `http://localhost:4200`
+
+### Installation
+
+```bash
+npm ci
+npx playwright install chromium
+```
+
+Configure the `BASE_URL` in the `.env` file to match the running Toolshop application.
+
+### Run Architecture Tests
+
+```bash
+npx playwright test tests/architecture --project=chromium
+```
+
+### Run Code Quality Checks
+
+```bash
+npm run lint
+npm run format:check
+npm run typecheck
+```
+
+### View Test Report
+
+```bash
+npx playwright show-report
+```
+
+## Author
+
+**Mai Vu Khanh Linh**
+
+QA Engineer | Test Automation
