@@ -4,7 +4,9 @@
 
 ## Project Overview
 
-Building an end-to-end automation framework from scratch using Playwright and TypeScript to explore how AI agents and QA engineering practices can work together to improve test quality, stability, and maintainability.
+Building a scalable and maintainable end-to-end automation framework from scratch using Playwright and TypeScript.
+
+The project also explores how AI agents can support test planning, test generation, and test maintenance through structured framework guidelines and human QA oversight.
 
 ## Application Under Test
 
