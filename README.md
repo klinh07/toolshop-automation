@@ -24,10 +24,10 @@ The application is hosted locally using Docker. Built-in bug hints have been rem
 
 Testing scope:
 
+- Home Page
+- Product Detail
 - Shopping Cart
 - User Login
-- Account Locking
-- OTP Authentication
 
 ## Technology Stack
 
