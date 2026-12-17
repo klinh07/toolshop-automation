@@ -47,6 +47,7 @@ The application is hosted locally using Docker Compose. Built-in bug hints have 
 ### 1. Test Environment Setup — Completed
 
 - Set up the Toolshop application locally using Docker Compose.
+- Remove built-in bug hints to support independent testing and defect discovery.
 
 ### 2. Initial AI-Assisted Testing & QA Review — In Progress
 
