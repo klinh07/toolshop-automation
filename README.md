@@ -18,9 +18,8 @@ This project aims to build an end-to-end automation framework from scratch using
 
 **Toolshop – Practice Software Testing**
 
-An e-commerce application with common business workflows for software testing practice.
-
-The application is hosted locally using Docker. Built-in bug hints have been removed to support independent testing.
+An e-commerce application with common business workflows for software testing practice. Toolshop was selected because it provides business requirements, APIs, and intentionally introduced defects, making it suitable for both manual and automated testing.
+The application is hosted locally using Docker. Built-in bug hints have been removed to allow defects to be identified independently through requirement analysis and application testing.
 
 Testing scope:
 
