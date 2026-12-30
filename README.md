@@ -10,8 +10,6 @@ The project also explores how AI agents can support test planning, test generati
 
 ## Application Under Test
 
-[**Practice Software Testing – Toolshop**](https://github.com/testsmith-io/practice-software-testing)
-
 An open-source e-commerce application with business requirements, APIs, and intentionally introduced defects.
 
 The application is hosted locally using Docker Compose. Built-in bug hints have been removed to support independent testing.
