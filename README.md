@@ -57,7 +57,7 @@ The application is hosted locally using Docker Compose. Built-in bug hints have 
 - Review AI-generated outputs to identify strengths, limitations, and areas requiring QA input.
 - Use review findings to guide framework development and improve the testing workflow.
 
-Test Plan Review | Test Script Review
+[**Test Plan Review**](specs/baseline/cart-test-plan-review.md) | [**Test Script Review**](docs/baseline/cart-test-script-review.md)
 
 ### 3. Framework Development — In Progress
 
