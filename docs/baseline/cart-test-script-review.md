@@ -1,7 +1,6 @@
 # Cart Test Script Review
 
 **File:** `tests/baseline/cart_after_healer.spec.ts`  
-**Status:** In progress
 
 ## 1. Purpose
 
